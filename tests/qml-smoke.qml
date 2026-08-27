@@ -10,6 +10,7 @@ ShellRoot {
   property bool rowProbePassed: false
   property bool remotePersistenceProbePassed: false
   property bool attachedNotificationProbePassed: false
+  property bool inlineSettingsProbePassed: false
 
   QtObject {
     id: fakeBar
@@ -23,6 +24,13 @@ ShellRoot {
     property bool foregroundAnimationEnabled: false
     property var activePopout: null
     property var clickTargets: []
+    property QtObject shell: QtObject {
+      function updateEntryInline(moduleName, settings) {
+        shell.inlineSettingsProbePassed = moduleName === "stappmus.udder"
+          && settings.notifyWhenClientAttached === true
+        return true
+      }
+    }
 
     function registerClickTarget(target) {}
     function unregisterClickTarget(target) {}
@@ -42,7 +50,10 @@ ShellRoot {
       panelRefreshIntervalSec: 2,
       clientCheckIntervalSec: 5
     })
-    Component.onCompleted: open()
+    Component.onCompleted: {
+      open()
+      toggleAttachedNotifications()
+    }
   }
 
   Udder.Service {
@@ -96,9 +107,10 @@ ShellRoot {
     running: true
     onTriggered: {
       if (!shell.focusProbePassed || !shell.rowProbePassed || !shell.remotePersistenceProbePassed
-          || !shell.attachedNotificationProbePassed) {
+          || !shell.attachedNotificationProbePassed || !shell.inlineSettingsProbePassed) {
         console.error("udder qml smoke failed", shell.focusProbePassed, shell.rowProbePassed,
-          shell.remotePersistenceProbePassed, shell.attachedNotificationProbePassed)
+          shell.remotePersistenceProbePassed, shell.attachedNotificationProbePassed,
+          shell.inlineSettingsProbePassed)
         widget.close()
         Qt.quit()
         return
@@ -106,7 +118,8 @@ ShellRoot {
       console.log("udder qml smoke passed", widget.width, widget.height, widget.opened,
         "focus", shell.focusProbePassed, "row", shell.rowProbePassed,
         "remote persistence", shell.remotePersistenceProbePassed,
-        "attached notifications", shell.attachedNotificationProbePassed)
+        "attached notifications", shell.attachedNotificationProbePassed,
+        "inline settings", shell.inlineSettingsProbePassed)
       widget.close()
       Qt.quit()
     }

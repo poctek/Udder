@@ -53,6 +53,19 @@ Panel {
 
   function alpha(color, amount) { return Qt.rgba(color.r, color.g, color.b, amount) }
 
+  function persistSettings(values) {
+    var entry = { id: root.moduleName }
+    for (var existing in root.settings) if (existing !== "id") entry[existing] = root.settings[existing]
+    for (var key in values) entry[key] = values[key]
+    root.settings = entry
+    if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function")
+      root.bar.shell.updateEntryInline(root.moduleName, entry)
+  }
+
+  function toggleAttachedNotifications() {
+    persistSettings({ notifyWhenClientAttached: !herdr.notifyWhenClientAttached })
+  }
+
   function heroMeta() {
     if (herdr.viewingRemote) {
       if (herdr.viewLoading && herdr.viewState !== "ready") return "Checking " + herdr.viewLabel + " over SSH…"
@@ -319,6 +332,17 @@ Panel {
                 verticalAlignment: Text.AlignVCenter
               }
             }
+          }
+
+          Toggle {
+            width: parent.width
+            label: "Notify while Herdr is open"
+            description: "Show completion alerts even when a terminal is attached."
+            foreground: root.foreground
+            accent: root.accent
+            fontFamily: root.fontFamily
+            checked: herdr.notifyWhenClientAttached
+            onClicked: root.toggleAttachedNotifications()
           }
 
           BorderSurface {

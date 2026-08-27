@@ -17,8 +17,9 @@ second Herdr; it is the small glance-and-return loop that makes leaving Herdr
 feel safe.
 
 If you keep Herdr open on another workspace or monitor, enable **Notify while
-Herdr is attached** in the widget settings. The default remains quiet while a
-local Herdr client is attached.
+Herdr is open** directly in the Udder panel (or **Notify while Herdr is
+attached** in the widget settings). The default remains quiet while a local
+Herdr client is attached.
 
 ![Udder's Quickshell agent overview](preview.png)
 
