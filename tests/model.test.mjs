@@ -69,6 +69,24 @@ assert.deepEqual(
 );
 assert.deepEqual(Array.from(model.remoteCompletions(remoteDone, remoteDone, true)), [], "done snapshots are deduplicated");
 
+assert.deepEqual(
+  Array.from(model.notificationCommand(
+    "Agent finished",
+    "Codex finished in API on archlinux.",
+    ["omarchy-shell", "stappmus.udder", "openRemote", "remote-id"]
+  )),
+  [
+    "omarchy-notification-send",
+    "--app-name", "Udder",
+    "-g", "󰆚",
+    "-u", "normal",
+    "Agent finished",
+    "Codex finished in API on archlinux.",
+    "--exec", "omarchy-shell", "stappmus.udder", "openRemote", "remote-id"
+  ],
+  "notification options precede content and click action is a separate argv tail"
+);
+
 const discovered = model.parseRemoteDiscovery(JSON.stringify([
   { id: "remote-a", target: "kontor", session: "default", label: "kontor", pid: 210 },
   { id: "remote-a", target: "duplicate", session: "default", label: "duplicate", pid: 211 },

@@ -776,19 +776,13 @@ Item {
         ? "Open " + rows[0].remoteLabel + " to review the finished agents."
         : "Open Udder to review the finished agents."
     var action = oneRemote
-      ? "omarchy-shell stappmus.udder openRemote " + remoteId
-      : anyRemote ? "omarchy-shell stappmus.udder open" : "omarchy-shell stappmus.udder openHerdr"
+      ? ["omarchy-shell", "stappmus.udder", "openRemote", remoteId]
+      : anyRemote
+        ? ["omarchy-shell", "stappmus.udder", "open"]
+        : ["omarchy-shell", "stappmus.udder", "openHerdr"]
     if (boolSetting("playCompletionSound", true))
       Quickshell.execDetached([pluginRoot + "/udder-sound"])
-    Quickshell.execDetached([
-      "omarchy-notification-send",
-      "--exec", action,
-      "--app-name", "Udder",
-      "-g", "󰆚",
-      "-u", "normal",
-      headline,
-      body
-    ])
+    Quickshell.execDetached(Model.notificationCommand(headline, body, action))
   }
 
   function ensureIntegration() {

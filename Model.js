@@ -292,6 +292,23 @@ function remoteCompletions(previousAgents, currentAgents, hasBaseline) {
   return completed
 }
 
+function notificationCommand(headline, body, clickArgs) {
+  var command = [
+    "omarchy-notification-send",
+    "--app-name", "Udder",
+    "-g", "󰆚",
+    "-u", "normal",
+    textValue(headline, "Agent finished"),
+    textValue(body, "")
+  ]
+  var argv = arrayValue(clickArgs)
+  if (argv.length > 0) {
+    command.push("--exec")
+    for (var i = 0; i < argv.length; i++) command.push(textValue(argv[i], ""))
+  }
+  return command
+}
+
 function copyPanes(panes) {
   var next = {}
   var source = objectValue(panes)
