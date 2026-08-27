@@ -31,6 +31,8 @@ Item {
   readonly property var counts: Model.countAgents(agents)
 
   property bool clientAttached: false
+  readonly property bool notifyWhenClientAttached: boolSetting("notifyWhenClientAttached", false)
+  readonly property bool localNotificationsSuppressed: clientAttached && !notifyWhenClientAttached
 
   property var remoteConnections: []
   property int remoteConnectionsRevision: 0
@@ -161,6 +163,17 @@ Item {
 
   signal terminalLaunchRequested()
   signal remoteTerminalLaunchRequested(string target, string session)
+
+  onLocalNotificationsSuppressedChanged: {
+    if (!localNotificationsSuppressed) return
+    announcementTimer.stop()
+    var remoteAnnouncements = []
+    for (var i = 0; i < announcementQueue.length; i++)
+      if (announcementQueue[i].remoteId) remoteAnnouncements.push(announcementQueue[i])
+    announcementQueue = remoteAnnouncements
+    if (announcementQueue.length > 0) announcementTimer.restart()
+    clearPending()
+  }
 
   function setting(name, fallback) {
     var value = settings ? settings[name] : undefined
@@ -602,15 +615,6 @@ Item {
     var next = attached === true
     if (clientAttached === next) return
     clientAttached = next
-    if (next) {
-      announcementTimer.stop()
-      var remoteAnnouncements = []
-      for (var i = 0; i < announcementQueue.length; i++)
-        if (announcementQueue[i].remoteId) remoteAnnouncements.push(announcementQueue[i])
-      announcementQueue = remoteAnnouncements
-      if (announcementQueue.length > 0) announcementTimer.restart()
-      clearPending()
-    }
     Qt.callLater(root.refresh)
   }
 
@@ -661,7 +665,7 @@ Item {
     remoteConnections = Model.mergeRemoteConnections(remoteConnections, remoteTracking)
     remoteConnectionsRevision++
     pendingStateLoaded = true
-    if (clientAttached) clearPending()
+    if (localNotificationsSuppressed) clearPending()
     schedulePendingSave()
     discoverRemotes()
     refreshTrackedRemotes()
@@ -691,7 +695,7 @@ Item {
   }
 
   function reconcilePending() {
-    if (clientAttached) {
+    if (localNotificationsSuppressed) {
       clearPending()
       return
     }
@@ -719,7 +723,7 @@ Item {
     replaceBlocked(Model.applyBlockedEvent(blockedByPane, event))
     replaceWorking(Model.applyWorkingEvent(workingByPane, event))
 
-    if (!clientAttached) {
+    if (!localNotificationsSuppressed) {
       if (event.kind === "closed") {
         removePending(event.paneId)
       } else if (event.kind === "detected" && event.released && event.finalStatus === "done") {
@@ -752,7 +756,7 @@ Item {
     var rows = []
     for (var i = 0; i < announcementQueue.length; i++) {
       var queued = announcementQueue[i]
-      if (!clientAttached || queued.remoteId) rows.push(queued)
+      if (!localNotificationsSuppressed || queued.remoteId) rows.push(queued)
     }
     announcementQueue = []
     if (rows.length === 0) return

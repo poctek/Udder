@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "stappmus.udder",
   "name": "Udder",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "author": "stappmus",
   "license": "MIT",
   "description": "See all your Herdr agents from the Omarchy bar, get notified when one finishes while you are away, and jump straight back to it.",
@@ -21,6 +21,7 @@
     "defaults": {
       "autoRegisterEvents": true,
       "playCompletionSound": true,
+      "notifyWhenClientAttached": false,
       "panelRefreshIntervalSec": 2,
       "clientCheckIntervalSec": 5,
       "remoteRefreshIntervalSec": 10
@@ -39,6 +40,13 @@
         "label": "Play Herdr completion sound",
         "defaultValue": true,
         "description": "Play Herdr's completion chime once when Udder posts a finished-agent notification."
+      },
+      {
+        "key": "notifyWhenClientAttached",
+        "type": "boolean",
+        "label": "Notify while Herdr is attached",
+        "defaultValue": false,
+        "description": "Show local completion notifications even while a terminal client is attached to Herdr."
       },
       {
         "key": "panelRefreshIntervalSec",

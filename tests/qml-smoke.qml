@@ -9,6 +9,7 @@ ShellRoot {
   property bool focusProbePassed: focusProbePaneId === ""
   property bool rowProbePassed: false
   property bool remotePersistenceProbePassed: false
+  property bool attachedNotificationProbePassed: false
 
   QtObject {
     id: fakeBar
@@ -55,6 +56,15 @@ ShellRoot {
     settings: ({ autoRegisterEvents: false, remoteRefreshIntervalSec: 60 })
   }
 
+  Udder.Service {
+    id: attachedNotificationProbe
+    settings: ({ autoRegisterEvents: false, notifyWhenClientAttached: true })
+    Component.onCompleted: {
+      applyClientAttached(true)
+      shell.attachedNotificationProbePassed = clientAttached && !localNotificationsSuppressed
+    }
+  }
+
   Udder.AgentRow {
     id: rowProbe
     visible: false
@@ -85,16 +95,18 @@ ShellRoot {
     interval: 1800
     running: true
     onTriggered: {
-      if (!shell.focusProbePassed || !shell.rowProbePassed || !shell.remotePersistenceProbePassed) {
+      if (!shell.focusProbePassed || !shell.rowProbePassed || !shell.remotePersistenceProbePassed
+          || !shell.attachedNotificationProbePassed) {
         console.error("udder qml smoke failed", shell.focusProbePassed, shell.rowProbePassed,
-          shell.remotePersistenceProbePassed)
+          shell.remotePersistenceProbePassed, shell.attachedNotificationProbePassed)
         widget.close()
         Qt.quit()
         return
       }
       console.log("udder qml smoke passed", widget.width, widget.height, widget.opened,
         "focus", shell.focusProbePassed, "row", shell.rowProbePassed,
-        "remote persistence", shell.remotePersistenceProbePassed)
+        "remote persistence", shell.remotePersistenceProbePassed,
+        "attached notifications", shell.attachedNotificationProbePassed)
       widget.close()
       Qt.quit()
     }

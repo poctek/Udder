@@ -47,7 +47,7 @@ Panel {
     }
     return false
   }
-  readonly property bool cowPending: herdr.pendingCount > 0 && !herdr.clientAttached
+  readonly property bool cowPending: herdr.pendingCount > 0 && !herdr.localNotificationsSuppressed
   readonly property bool cowRemotePrompt: herdr.remotePrompt !== null
   readonly property bool cowLit: cowWorking || cowPending || cowRemotePrompt || (cowBlocked && cowFlashHot)
 
@@ -64,7 +64,7 @@ Panel {
       if (herdr.viewCounts.done > 0) remoteParts.push(herdr.viewCounts.done + " done")
       return remoteParts.join(" · ")
     }
-    if (herdr.clientAttached)
+    if (herdr.localNotificationsSuppressed)
       return "Herdr attached · completion monitoring paused"
     if (herdr.loading && herdr.state !== "ready") return "Checking the default Herdr session…"
     if (herdr.state !== "ready") return herdr.message
@@ -87,7 +87,8 @@ Panel {
     if (root.cowWorking)
       return Math.max(herdr.workingCount, Number(herdr.counts.working) || 0)
         + herdr.trackedWorkingCount + " working"
-    if (herdr.clientAttached) return "Herdr is open · monitoring paused"
+    if (herdr.localNotificationsSuppressed) return "Herdr is open · monitoring paused"
+    if (herdr.clientAttached) return "Herdr is open · notifications enabled"
     if (herdr.state === "ready")
       return herdr.counts.total + " Herdr agent" + (herdr.counts.total === 1 ? "" : "s")
     return "Udder · Herdr agents"
@@ -255,7 +256,7 @@ Panel {
         herdr.refreshAll()
       } else if (root.cowBlocked) {
         root.toggle()
-      } else if (herdr.pendingCount > 0 && !herdr.clientAttached) {
+      } else if (herdr.pendingCount > 0 && !herdr.localNotificationsSuppressed) {
         root.launchLocalHerdr()
       } else {
         root.toggle()
@@ -304,7 +305,7 @@ Panel {
             width: parent.width
             title: herdr.viewingRemote ? "Udder · " + herdr.viewLabel : "Udder"
             meta: root.heroMeta()
-            detail: herdr.viewingRemote ? "REMOTE" : (herdr.clientAttached
+            detail: herdr.viewingRemote ? "REMOTE" : (herdr.localNotificationsSuppressed
               ? "ATTACHED" : (herdr.pendingCount > 0 ? herdr.pendingCount + " READY" : "WATCHING"))
             foreground: root.foreground
             fontFamily: root.fontFamily

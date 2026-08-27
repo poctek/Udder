@@ -16,6 +16,10 @@ When Herdr is already in front of you, Udder stays out of the way. It is not a
 second Herdr; it is the small glance-and-return loop that makes leaving Herdr
 feel safe.
 
+If you keep Herdr open on another workspace or monitor, enable **Notify while
+Herdr is attached** in the widget settings. The default remains quiet while a
+local Herdr client is attached.
+
 ![Udder's Quickshell agent overview](preview.png)
 
 ![Notification in the Omarchy bar when an agent is blocked](preview-blocked-alert.gif)
