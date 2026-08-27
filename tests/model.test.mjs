@@ -52,6 +52,23 @@ assert.deepEqual(
   { total: 2, working: 1, blocked: 0, done: 1, idle: 0, unknown: 0 }
 );
 
+const remoteWorking = [
+  { paneId: "w1:p1", status: "working", agentLabel: "Codex" },
+  { paneId: "w2:p1", status: "done", agentLabel: "Claude" }
+];
+const remoteDone = [
+  { paneId: "w1:p1", status: "done", agentLabel: "Codex" },
+  { paneId: "w2:p1", status: "done", agentLabel: "Claude" },
+  { paneId: "w3:p1", status: "done", agentLabel: "Gemini" }
+];
+assert.deepEqual(Array.from(model.remoteCompletions(remoteWorking, remoteDone, false)), [], "initial snapshot is a baseline");
+assert.deepEqual(
+  JSON.parse(JSON.stringify(model.remoteCompletions(remoteWorking, remoteDone, true))),
+  [{ paneId: "w1:p1", status: "done", agentLabel: "Codex" }],
+  "only an existing pane that transitions to done is announced"
+);
+assert.deepEqual(Array.from(model.remoteCompletions(remoteDone, remoteDone, true)), [], "done snapshots are deduplicated");
+
 const discovered = model.parseRemoteDiscovery(JSON.stringify([
   { id: "remote-a", target: "kontor", session: "default", label: "kontor", pid: 210 },
   { id: "remote-a", target: "duplicate", session: "default", label: "duplicate", pid: 211 },

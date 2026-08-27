@@ -559,6 +559,10 @@ Item {
     if (id === "") return
     var parsed = exitCode === 0 ? Model.parseSnapshot(raw) : { ok: false }
     if (parsed.ok) {
+      var previous = remoteSnapshot(id)
+      var completed = Model.remoteCompletions(
+        previous.agents, parsed.agents, Number(previous.lastUpdatedMs || 0) > 0
+      )
       setRemoteSnapshot(id, {
         state: "ready",
         message: parsed.agents.length === 0 ? "No agents are running." : "",
@@ -568,6 +572,13 @@ Item {
         protocol: parsed.protocol,
         lastUpdatedMs: Date.now()
       })
+      var remote = remoteConnection(id)
+      for (var i = 0; i < completed.length; i++) {
+        var record = completed[i]
+        record.remoteId = id
+        record.remoteLabel = remote ? remote.label : id
+        queueAnnouncement(record)
+      }
     } else {
       setRemoteSnapshot(id, {
         state: "offline",
@@ -593,7 +604,11 @@ Item {
     clientAttached = next
     if (next) {
       announcementTimer.stop()
-      announcementQueue = []
+      var remoteAnnouncements = []
+      for (var i = 0; i < announcementQueue.length; i++)
+        if (announcementQueue[i].remoteId) remoteAnnouncements.push(announcementQueue[i])
+      announcementQueue = remoteAnnouncements
+      if (announcementQueue.length > 0) announcementTimer.restart()
       clearPending()
     }
     Qt.callLater(root.refresh)
@@ -730,21 +745,40 @@ Item {
   }
 
   function announceQueued() {
-    if (clientAttached || announcementQueue.length === 0) {
+    if (announcementQueue.length === 0) {
       announcementQueue = []
       return
     }
-    var rows = announcementQueue
+    var rows = []
+    for (var i = 0; i < announcementQueue.length; i++) {
+      var queued = announcementQueue[i]
+      if (!clientAttached || queued.remoteId) rows.push(queued)
+    }
     announcementQueue = []
+    if (rows.length === 0) return
+    var remoteId = String(rows[0].remoteId || "")
+    var oneRemote = remoteId !== ""
+    var anyRemote = remoteId !== ""
+    for (var j = 1; j < rows.length; j++) {
+      var rowRemoteId = String(rows[j].remoteId || "")
+      if (rowRemoteId !== "") anyRemote = true
+      if (rowRemoteId !== remoteId) oneRemote = false
+    }
     var headline = rows.length === 1 ? "Agent finished" : rows.length + " agents finished"
     var body = rows.length === 1
-      ? rows[0].agentLabel + " finished in " + rows[0].workspaceLabel + "."
-      : "Open Herdr to review " + pendingCount + " finished agents."
+      ? rows[0].agentLabel + " finished in " + rows[0].workspaceLabel
+        + (rows[0].remoteLabel ? " on " + rows[0].remoteLabel : "") + "."
+      : oneRemote
+        ? "Open " + rows[0].remoteLabel + " to review the finished agents."
+        : "Open Udder to review the finished agents."
+    var action = oneRemote
+      ? "omarchy-shell stappmus.udder openRemote " + remoteId
+      : anyRemote ? "omarchy-shell stappmus.udder open" : "omarchy-shell stappmus.udder openHerdr"
     if (boolSetting("playCompletionSound", true))
       Quickshell.execDetached([pluginRoot + "/udder-sound"])
     Quickshell.execDetached([
       "omarchy-notification-send",
-      "--exec", "omarchy-shell stappmus.udder openHerdr",
+      "--exec", action,
       "--app-name", "Udder",
       "-g", "󰆚",
       "-u", "normal",

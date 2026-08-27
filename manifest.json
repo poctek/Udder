@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "Udder",
-    "description": "See local and approved remote Herdr agents, get notified when local work finishes, and jump straight back to it.",
+    "description": "See local and approved remote Herdr agents, get notified when work finishes, and jump straight back to it.",
     "category": "Development",
     "aliases": ["udder", "herdr", "herdr-agents"],
     "allowMultiple": false,

@@ -99,7 +99,9 @@ arbitrary-pane focus command.
 Udder does not poll the local Herdr server in the background. Herdr launches the
 tiny `udder-event` hook only when a local agent lifecycle event occurs. The
 overview asks for one local socket snapshot when opened, then refreshes only
-while visible.
+while visible. Tracked remote sessions use their existing snapshot interval to
+detect completion transitions and notify once. The first snapshot is only a
+baseline, so already-finished remote work is not announced.
 
 The only idle check is a direct read of `/proc/net/unix` every five seconds to
 notice a newly attached client and clear stale alerts. It launches no process,

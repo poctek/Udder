@@ -270,6 +270,28 @@ function countAgents(agents) {
   return counts
 }
 
+function remoteCompletions(previousAgents, currentAgents, hasBaseline) {
+  if (hasBaseline !== true) return []
+  var previousByPane = {}
+  var previous = arrayValue(previousAgents)
+  for (var i = 0; i < previous.length; i++) {
+    var previousAgent = objectValue(previous[i])
+    var previousPaneId = textValue(previousAgent.paneId, "")
+    if (previousPaneId !== "") previousByPane[previousPaneId] = normalizeStatus(previousAgent.status)
+  }
+
+  var completed = []
+  var current = arrayValue(currentAgents)
+  for (var j = 0; j < current.length; j++) {
+    var currentAgent = objectValue(current[j])
+    var paneId = textValue(currentAgent.paneId, "")
+    if (paneId === "" || previousByPane[paneId] === undefined) continue
+    if (previousByPane[paneId] !== "done" && normalizeStatus(currentAgent.status) === "done")
+      completed.push(currentAgent)
+  }
+  return completed
+}
+
 function copyPanes(panes) {
   var next = {}
   var source = objectValue(panes)

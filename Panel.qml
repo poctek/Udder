@@ -210,6 +210,7 @@ Panel {
       return "ok"
     }
     function openHerdr(): void { root.launchLocalHerdr() }
+    function openRemote(remoteId: string): void { herdr.openRemote(remoteId) }
     function clientActive(): void { herdr.applyClientAttached(true) }
     function status(): string {
       return JSON.stringify({
